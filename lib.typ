@@ -74,31 +74,23 @@
 
 // ───────────────────────── 状态 ─────────────────────────
 #let s-title = state("isee-title", "毕业论文（设计）题目")
-#let s-header = state("isee-header", false) //  是否显示页眉
 #let s-footer = state("isee-footer", none) //   页码格式（none 不显示）
 #let s-footer-y = state("isee-footer-y", 787.1pt) // 页码行顶端的页面纵坐标
 #let s-side = state("isee-side", 90pt) //       左右页边距
 
-// 右页起页：必要时插入一张空白页（空白页不显示页眉页脚）
-#let part-end() = [#metadata(none)<isee-part-end>]
-#let odd-start() = {
-  pagebreak(to: "odd", weak: true)
-  [#metadata(none)<isee-part-start>]
-}
-#let is-blank-page() = {
-  let p = here().page()
-  (
-    calc.even(p)
-      and query(<isee-part-end>).any(m => m.location().page() == p - 1)
-      and query(<isee-part-start>).any(m => m.location().page() == p + 1)
-  )
+// 页眉排在正文之前。记录重新编号的位置，让页眉与同页页脚使用相同的奇偶顺序。
+#let restart-page-numbers() = {
+  counter(page).update(1)
+  [#metadata(none)<isee-numbering-start>]
 }
 
-// 页眉：奇数页右侧为论文题目，偶数页左侧为“浙江大学本科生毕业论文（设计）”；小五宋体，下有 0.75pt 横线
 #let header-content = context {
-  if not s-header.get() or is-blank-page() { return }
-  let odd = calc.odd(here().page())
-  let w = page-w - 2 * s-side.get()
+  let p = here().page()
+  let starts = query(<isee-numbering-start>).filter(it => it.location().page() <= p)
+  if starts.len() == 0 { return }
+  let start = starts.last().location()
+  let odd = calc.even(p - start.page())
+  let w = page-w - 2 * s-side.at(start)
   set par(first-line-indent: 0pt, justify: false, leading: 0pt, spacing: 0pt)
   set text(font: (latin(font-tnr), ..font-song), ..st-small, weight: "regular", stroke: none, tracking: 0pt)
   block(height: margin-y, width: 100%, {
@@ -113,7 +105,7 @@
 // 页脚：页码居中，小五 Times New Roman
 #let footer-content = context {
   let fmt = s-footer.get()
-  if fmt == none or is-blank-page() { return }
+  if fmt == none { return }
   set par(first-line-indent: 0pt, justify: false, leading: 0pt, spacing: 0pt)
   set text(font: (font-tnr, ..font-song), ..st-small, weight: "regular", stroke: none, tracking: 0pt)
   block(height: margin-y, width: 100%, place(
@@ -166,7 +158,6 @@
     lab[年级与专业], val(if grade-major != none { grade-major } else { [#grade#major] }),
     lab[所在学院], val(college),
   ))
-  part-end()
 }
 
 // ───────────────────────── 任务要求页 ─────────────────────────
@@ -280,9 +271,7 @@
 // ───────────────────────── 考核表（最后一页） ─────────────────────────
 // comment：评语（一般留空，由答辩小组手写）；date：落款日期
 #let eval-page(comment: [], date: [年#h(24.4pt)月#h(24.4pt)日]) = {
-  part-end()
   set page(header: none, footer: none)
-  odd-start()
   set par(first-line-indent: 0pt, justify: false)
   set text(font: (latin(font-tnr), ..font-fs), tracking: 0pt)
   block(above: 0pt, below: 0pt, inset: (y: 7.8pt), width: 100%, align(center, text(
@@ -397,25 +386,21 @@
   // 封面（单面打印）
   cover(name: name, id: id, supervisor: supervisor, grade: grade, major: major, college: college, ..cover-args)
 
-  // 任务要求页（单面打印，右页）
+  // 任务要求页
   {
     set page(margin: (left: 90pt, right: 90pt + gp(415.3pt), y: margin-y))
-    s-header.update(true)
-    odd-start()
+    restart-page-numbers()
     info-page(requirements, date: date)
-    part-end()
   }
 
-  // 目录（右页起，罗马页码）
+  // 目录使用罗马页码
   set page(numbering: "I")
-  odd-start()
-  counter(page).update(1)
+  restart-page-numbers()
   s-footer.update("I")
   s-footer-y.update(771.5pt)
   toc(..toc-args)
-  part-end()
 
-  // 正文（右页起，阿拉伯页码，从 1 起）
+  // 正文使用阿拉伯页码，从 1 起
   set page(margin: (left: 89.85pt, right: 89.85pt + gp(415.6pt), y: margin-y), numbering: "1")
   s-side.update(89.85pt)
   set heading(numbering: heading-numbering)
@@ -463,10 +448,9 @@
     [#metadata(after)<isee-hd-end>]
   }
   show heading.where(level: 1): it => {
-    part-end()
-    odd-start()
+    pagebreak(weak: true)
     let first = counter(heading).get().at(0) == 1
-    if first { counter(page).update(1) }
+    if first { restart-page-numbers() }
     s-footer.update("1")
     s-footer-y.update(787.1pt)
     // Word 参考模板中，第一部分标题的段前(7.8pt)被目录末段的段后(6pt)抵扣，实际为 1.8pt
