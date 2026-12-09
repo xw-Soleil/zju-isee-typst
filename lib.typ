@@ -75,7 +75,7 @@
 // ───────────────────────── 状态 ─────────────────────────
 #let s-title = state("isee-title", "毕业论文（设计）题目")
 #let s-footer = state("isee-footer", none) //   页码格式（none 不显示）
-#let s-footer-y = state("isee-footer-y", 787.1pt) // 页码行顶端的页面纵坐标
+#let footer-y = 787.1pt //                        页码行顶端的页面纵坐标（各部分统一）
 #let s-side = state("isee-side", 90pt) //       左右页边距
 
 // 页眉排在正文之前。记录重新编号的位置，让页眉与同页页脚使用相同的奇偶顺序。
@@ -110,7 +110,7 @@
   set text(font: (font-tnr, ..font-song), ..st-small, weight: "regular", stroke: none, tracking: 0pt)
   block(height: margin-y, width: 100%, place(
     top + left,
-    dy: s-footer-y.get() - (page-h - margin-y),
+    dy: footer-y - (page-h - margin-y),
     block(width: page-w - 2 * s-side.get(), align(center, counter(page).display(fmt))),
   ))
 }
@@ -287,7 +287,7 @@
   })
   // 成绩表
   let c14(b) = text(..st-14, bold(b))
-  let c105(b) = text(font: font-fs, ..st-five, bold(b))
+  let c105(b) = text(font: (latin(font-tnr), ..font-fs), ..st-five, bold(b))
   block(above: 0pt, below: 0pt, inset: (left: 92.15pt), grid(
     columns: (85.05pt, 77.95pt, 75.7pt, 67.8pt),
     rows: (32.2pt, 31.7pt),
@@ -397,7 +397,6 @@
   set page(numbering: "I")
   restart-page-numbers()
   s-footer.update("I")
-  s-footer-y.update(771.5pt)
   toc(..toc-args)
 
   // 正文使用阿拉伯页码，从 1 起
@@ -420,19 +419,18 @@
     let pos = here().position()
     let top = before
     if it.level > 1 {
-      if calc.abs((pos.y - margin-y).pt()) < 0.05 {
-        top = 0pt
-      } else {
-        let prev = query(selector(<isee-hd-end>).before(here()))
-        if prev.len() > 0 {
-          let l = prev.last().location()
-          if l.page() == pos.page and calc.abs((l.position().y - pos.y).pt()) < 0.05 {
-            top = calc.max(0pt, before - prev.last().value)
-          }
+      let prev = query(selector(<isee-hd-end>).before(here()))
+      if prev.len() > 0 {
+        let l = prev.last().location()
+        if l.page() == pos.page and calc.abs((l.position().y - pos.y).pt()) < 0.05 {
+          top = calc.max(0pt, before - prev.last().value)
         }
       }
     }
-    block(above: 0pt, below: 0pt, width: 100%, sticky: true, inset: (top: top, bottom: after), {
+    // 二至四级标题的段前用弱间距，排在页首时由 Typst 自动去掉。
+    // 若按坐标判断是否在页首，再改变标题高度，标题会在两页之间来回移动，导致排版不收敛。
+    let (above, inset-top) = if it.level > 1 { (top, 0pt) } else { (0pt, top) }
+    block(above: above, below: 0pt, width: 100%, sticky: true, inset: (top: inset-top, bottom: after), {
       set par(first-line-indent: 0pt, justify: false)
       set text(font: (latin(font-tnr), ..font-fs), ..st, cjk-latin-spacing: auto, tracking: 0pt)
       align(al, bold({
@@ -452,9 +450,8 @@
     let first = counter(heading).get().at(0) == 1
     if first { restart-page-numbers() }
     s-footer.update("1")
-    s-footer-y.update(787.1pt)
-    // Word 参考模板中，第一部分标题的段前(7.8pt)被目录末段的段后(6pt)抵扣，实际为 1.8pt
-    hd(st-h1, center, if first { 1.8pt } else { 7.8pt }, 7.8pt, it)
+    // 四个部分的标题统一使用 7.8pt 段前，各部分首页标题位置一致
+    hd(st-h1, center, 7.8pt, 7.8pt, it)
   }
   show heading.where(level: 2): it => {
     counter(figure.where(kind: image)).update(0)
