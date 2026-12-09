@@ -10,3 +10,7 @@
 - **Windows、Linux 或自行安装字体的 macOS**。确保 Typst 能读取所需字体后，运行 `typst compile main.typ`。使用单独的字体目录时可以运行 `typst compile --font-path "字体目录" main.typ`。在 Tinymist 中可通过 `tinymist.fontPaths` 指定该目录。
 
 默认需要仿宋（FangSong）、宋体（SimSun）、黑体（SimHei）、Times New Roman 和 Calibri。缺少任何一项时，编译会停止，并在终端或 VS Code 的“问题”面板列出缺失字体。补齐后重新编译即可生成 `main.pdf`。
+
+## 许可证
+
+模板代码按 [MIT 许可证](LICENSE) 发布。`assets/` 中的浙江大学校名题字和校徽版权归浙江大学所有，不在 MIT 许可范围内。
