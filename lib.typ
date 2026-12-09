@@ -156,19 +156,15 @@
   let cell-style = (font: font-fs, ..lh(16pt, 31.2pt, 22.1pt))
   let lab(body) = align(left + bottom, text(..cell-style, bold(body)))
   let val(body) = align(center + bottom, text(..cell-style)[#zw#body#zw])
-  let rows = (
-    ([姓名与学号], if name-id != none { name-id } else [#name#id], 35.3pt),
-    ([指导教师], supervisor, 38.3pt),
-    // 原模板的专业示例占两行；短专业名也预留相同空间，使学院栏落在同一位置。
-    ([年级与专业], if grade-major != none { grade-major } else [#grade#major], 62.6pt),
-    ([所在学院], college, 40.85pt),
-  )
-  // 行高 = max(最小行高 + 0.3pt, 内容 + 1pt)
-  at(118.2pt, 510.9pt, grid(
-    columns: (93.1pt, 246pt, 0pt),
-    inset: (x: 5.4pt, top: 0pt, bottom: 1pt),
+  // 四行使用相同的上下留白，长内容换行时仅撑高所在行。
+  at(118.2pt, 507.9pt, grid(
+    columns: (93.1pt, 246pt),
+    inset: (x: 5.4pt, top: 6.4pt, bottom: 1pt),
     stroke: (x, y) => if x == 1 { (bottom: 0.5pt) },
-    ..rows.map(r => (lab(r.at(0)), val(r.at(1)), grid.cell(inset: 0pt, v(r.at(2) + 0.3pt)))).flatten()
+    lab[姓名与学号], val(if name-id != none { name-id } else { [#name#id] }),
+    lab[指导教师], val(supervisor),
+    lab[年级与专业], val(if grade-major != none { grade-major } else { [#grade#major] }),
+    lab[所在学院], val(college),
   ))
   part-end()
 }
