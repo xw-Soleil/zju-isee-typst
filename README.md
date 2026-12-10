@@ -13,19 +13,24 @@
 
 ### 字体
 
-模板需要仿宋（FangSong）、宋体（SimSun）、黑体（SimHei）、Times New Roman 和 Calibri。这些是商业字体，不能随仓库分发，需要自己准备：
+模板使用学院 Word 模板的仿宋（FangSong）、宋体（SimSun）、黑体（SimHei）、Times New Roman 和 Calibri。
 
-- **Windows**：系统自带，不用做任何事。
-- **macOS 装了 Microsoft Word**：运行一次 `sh build.sh`，脚本会把 Word 自带的字体复制到项目的 `fonts/` 文件夹。
-- **macOS 没装 Word、Linux**：把字体文件放进 `fonts/` 文件夹，具体文件名见 [fonts/README.md](fonts/README.md)。
+- 仓库的 `fonts/` 文件夹已包含宋体、黑体、仿宋和 Calibri，详见 [fonts/README.md](fonts/README.md)。
+- Times New Roman 没有包含：Windows 和 macOS 系统自带；Linux 用户需要把它的文件放进 `fonts/`。
 
-`fonts/` 里的字体文件不会被 git 提交。缺少任何一种字体时，编译会停止，并在终端或 VS Code 的“问题”面板列出缺失的字体。
+缺少任何一种字体时，编译会停止，并在终端或 VS Code 的“问题”面板列出缺失的字体。只想先预览时，可以在 `main.typ` 的 `isee-proposal.with(...)` 中加上 `require-word-fonts: false`，模板会改用本机已有的替代字体，并对每种缺失的字体给出一条警告。替代字体的字形与学院模板不同，正式提交前请换回学院字体。
 
 ### 编译
 
-- **命令行**：macOS / Linux 运行 `sh build.sh`；Windows 运行 `typst compile main.typ`。也可以在任何系统上运行 `typst compile --font-path fonts main.typ`。
+- **命令行**：macOS / Linux 运行 `sh build.sh`；Windows 运行 `typst compile --font-path fonts main.typ`。
 - **VS Code + Tinymist**：打开整个项目文件夹。项目设置已让 Tinymist 从 `fonts/` 读取字体。
+- **Typst 网页版**：把 `fonts/` 文件夹和 Times New Roman 的字体文件一起上传到项目中。
+
+## 作者
+
+- [@cleverfool-rnh](https://github.com/cleverfool-rnh)：编写模板的最初版本。
+- [@xw-Soleil](https://github.com/xw-Soleil)：按学院 Word 模板校准排版，包括版心与字符网格、Word 式断行、页眉页脚、目录与考核表，并整理发布本仓库。
 
 ## 许可证
 
-模板代码按 [MIT 许可证](LICENSE) 发布。`assets/` 中的浙江大学校名题字和校徽版权归浙江大学所有，不在 MIT 许可范围内。
+模板代码按 [MIT 许可证](LICENSE) 发布。`assets/` 中的浙江大学校名题字和校徽版权归浙江大学所有，`fonts/` 中的字体版权归各自的所有者所有，均不在 MIT 许可范围内。
