@@ -11,40 +11,10 @@
 
 编辑 `main.typ` 开头的姓名、学号、指导教师和论文题目，再替换各章示例正文。目录和页码随正文自动更新。模板已在 Typst 0.13.1 和 Tinymist 的 Typst 0.14.0 上验证。
 
-### 字体预设
+- **macOS 已安装 Microsoft Word**。在项目目录运行 `sh build.sh`，脚本会读取 Word 自带字体。使用 VS Code 时，请打开整个项目文件夹，让 Tinymist 读取项目的字体路径设置。
+- **Windows、Linux 或自行安装字体的 macOS**。确保 Typst 能读取所需字体后，运行 `typst compile main.typ`。使用单独的字体目录时可以运行 `typst compile --font-path "字体目录" main.typ`。在 Tinymist 中可通过 `tinymist.fontPaths` 指定该目录。
 
-学院 Word 模板用的是仿宋、宋体、黑体、Times New Roman 和 Calibri。这些字体不能随仓库分发，所以模板按平台准备了三套预设：
-
-| 预设 | 适用场景 | 中文字体 | 备注 |
-| --- | --- | --- | --- |
-| `word` | Windows；装了 Microsoft Word 的 macOS | 仿宋 / 宋体 / 黑体 | 默认值，与学院 Word 模板完全一致 |
-| `macos` | 没有 Word 的 macOS | 华文仿宋 / 宋体-简 / 黑体-简 | 系统自带，无需安装；版面不变，汉字字形略有差别 |
-| `linux` | Linux | Noto Serif / Noto Sans CJK SC | 需先安装字体包，见下 |
-
-### 编译
-
-- **命令行**：运行 `sh build.sh`，脚本会按本机情况自动选择预设。Windows 上没有 `sh`，这些字体系统自带，直接 `typst compile main.typ` 即可。
-- **VS Code + Tinymist**：默认按 `word` 预设编译。本机没有 Word 字体时，把 `lib.typ` 开头 `font-set` 的默认值改成 `macos` 或 `linux`。
-
-缺少字体会直接报错，列出缺的字体名和当前预设，不会悄悄换成别的字体。
-
-Linux 安装字体：
-
-```sh
-# Debian / Ubuntu
-sudo apt install fonts-noto-cjk fonts-liberation fonts-crosextra-carlito
-# Arch
-sudo pacman -S noto-fonts-cjk liberation-fonts ttf-carlito
-```
-
-## 字体为什么不放进仓库
-
-宋体、黑体、仿宋、Times New Roman、Calibri 都是商业字体，授权只允许随 Windows / Office 使用，不允许单独再分发。“仅供学习使用”之类的声明不能改变授权范围，公开仓库里放这些字体文件会被投诉下架。所以模板只调用本机已安装的字体，并为没有微软字体的平台提供内置替代方案。
-
-## 作者与致谢
-
-- 模板的最初版本由 [@cleverfool-rnh](https://github.com/cleverfool-rnh) 编写。
-- [@xw-Soleil](https://github.com/xw-Soleil) 在此基础上前述排版校准：版心与字符网格、Word 式断行、页眉页脚、目录与考核表，以及本仓库的整理与发布。
+默认需要仿宋（FangSong）、宋体（SimSun）、黑体（SimHei）、Times New Roman 和 Calibri。缺少任何一项时，编译会停止，并在终端或 VS Code 的“问题”面板列出缺失字体。补齐后重新编译即可生成 `main.pdf`。
 
 ## 许可证
 

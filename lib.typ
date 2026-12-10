@@ -2,39 +2,12 @@
 //
 // 版式参数取自学院 Word 参考模板（docx 内部 XML），并以 Word 导出的 PDF 逐页像素比对校准。
 // 使用学院模板的仿宋 FangSong、宋体 SimSun、黑体 SimHei、Times New Roman 和 Calibri。
-// 这些微软字体有版权限制，不随仓库分发，只使用本机已安装的字体。
 
 // ───────────────────────── 字体 ─────────────────────────
-// 三套字体预设。每个字体位只写该平台上确实存在的字体名，所以不会出现“unknown font family”警告。
-// 命令行编译时 build.sh 会自动选择；用编辑器插件编译时，把下面这行的默认值改成适合本机的预设。
-//
-//   "word"  ：Windows，或装了 Microsoft Word 的 macOS（默认，与学院 Word 模板完全一致）
-//   "macos" ：没有 Word 的 macOS，用系统自带的华文仿宋 / 宋体-简 / 黑体-简
-//   "linux" ：Linux，用 Noto CJK 与 Liberation / Carlito（需先安装对应的字体包）
-#let font-presets = (
-  word: (
-    fs: "FangSong", song: "SimSun", hei: "SimHei",
-    latin: "Times New Roman", latin2: "Calibri",
-  ),
-  macos: (
-    fs: "STFangsong", song: "Songti SC", hei: "Heiti SC",
-    latin: "Times New Roman", latin2: "Helvetica Neue",
-  ),
-  linux: (
-    fs: "Noto Serif CJK SC", song: "Noto Serif CJK SC", hei: "Noto Sans CJK SC",
-    latin: "Liberation Serif", latin2: "Carlito",
-  ),
-)
-
-#let font-set = {
-  let name = sys.inputs.at("fontset", default: "word")
-  if name in font-presets { name } else { "word" }
-}
-#let preset = font-presets.at(font-set)
-#let font-fs = (preset.fs,)
-#let font-song = (preset.song,)
-#let font-hei = (preset.hei,)
-#let font-tnr = preset.latin
+#let font-fs = ("FangSong",)
+#let font-song = ("SimSun",)
+#let font-hei = ("SimHei",)
+#let font-tnr = "Times New Roman"
 #let latin(name) = (name: name, covers: "latin-in-cjk")
 
 #let check-fonts(families) = context {
@@ -46,8 +19,7 @@
     width(family, "Libertinus Serif") != width(family, "DejaVu Sans Mono")
   )
   if missing.len() > 0 {
-    panic("缺少模板字体：" + missing.join("、") + "（当前字体预设 font-set = \"" + font-set + "\"）。"
-      + "请安装这些字体，或把 lib.typ 里的 font-set 改成适合本机的预设（macos / linux）后重新编译。")
+    panic("缺少模板字体：" + missing.join("、") + "。请安装字体或为 Typst / Tinymist 配置字体路径，然后重新编译。")
   }
 }
 
@@ -216,7 +188,7 @@
 #let toc(
   title: [目录],
   tail: [《#text(font: font-hei)[浙江大学本科生文献综述和开题报告考核表]》],
-  latin-font: preset.latin2,
+  latin-font: "Calibri",
 ) = {
   set par(first-line-indent: 0pt, justify: false)
   block(above: 0pt, below: 0pt, inset: (y: 7.8pt), width: 409.5pt, align(center, text(
@@ -363,7 +335,7 @@
     header-ascent: 0pt,
     footer-descent: 0pt,
   )
-  check-fonts((..font-fs, ..font-song, ..font-hei, font-tnr, body-latin-font, toc-args.at("latin-font", default: preset.latin2)))
+  check-fonts((..font-fs, ..font-song, ..font-hei, font-tnr, body-latin-font, toc-args.at("latin-font", default: "Calibri")))
   set text(
     lang: "zh",
     region: "cn",
