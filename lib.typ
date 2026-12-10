@@ -19,7 +19,7 @@
     width(family, "Libertinus Serif") != width(family, "DejaVu Sans Mono")
   )
   if missing.len() > 0 {
-    panic("缺少模板字体：" + missing.join("、") + "。请安装字体或为 Typst / Tinymist 配置字体路径，然后重新编译。")
+    panic("缺少模板字体：" + missing.join("、") + "。请把字体文件放进项目的 fonts 文件夹（见 fonts/README.md）或安装到系统，然后重新编译。")
   }
 }
 

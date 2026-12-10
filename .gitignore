@@ -1,2 +1,5 @@
 .DS_Store
 /_align/
+# 字体文件有版权限制，只放在本机，不提交（fonts/README.md 除外）
+/fonts/*
+!/fonts/README.md

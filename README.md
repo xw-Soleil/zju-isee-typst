@@ -11,10 +11,20 @@
 
 编辑 `main.typ` 开头的姓名、学号、指导教师和论文题目，再替换各章示例正文。目录和页码随正文自动更新。模板已在 Typst 0.13.1 和 Tinymist 的 Typst 0.14.0 上验证。
 
-- **macOS 已安装 Microsoft Word**。在项目目录运行 `sh build.sh`，脚本会读取 Word 自带字体。使用 VS Code 时，请打开整个项目文件夹，让 Tinymist 读取项目的字体路径设置。
-- **Windows、Linux 或自行安装字体的 macOS**。确保 Typst 能读取所需字体后，运行 `typst compile main.typ`。使用单独的字体目录时可以运行 `typst compile --font-path "字体目录" main.typ`。在 Tinymist 中可通过 `tinymist.fontPaths` 指定该目录。
+### 字体
 
-默认需要仿宋（FangSong）、宋体（SimSun）、黑体（SimHei）、Times New Roman 和 Calibri。缺少任何一项时，编译会停止，并在终端或 VS Code 的“问题”面板列出缺失字体。补齐后重新编译即可生成 `main.pdf`。
+模板需要仿宋（FangSong）、宋体（SimSun）、黑体（SimHei）、Times New Roman 和 Calibri。这些是商业字体，不能随仓库分发，需要自己准备：
+
+- **Windows**：系统自带，不用做任何事。
+- **macOS 装了 Microsoft Word**：运行一次 `sh build.sh`，脚本会把 Word 自带的字体复制到项目的 `fonts/` 文件夹。
+- **macOS 没装 Word、Linux**：把字体文件放进 `fonts/` 文件夹，具体文件名见 [fonts/README.md](fonts/README.md)。
+
+`fonts/` 里的字体文件不会被 git 提交。缺少任何一种字体时，编译会停止，并在终端或 VS Code 的“问题”面板列出缺失的字体。
+
+### 编译
+
+- **命令行**：macOS / Linux 运行 `sh build.sh`；Windows 运行 `typst compile main.typ`。也可以在任何系统上运行 `typst compile --font-path fonts main.typ`。
+- **VS Code + Tinymist**：打开整个项目文件夹。项目设置已让 Tinymist 从 `fonts/` 读取字体。
 
 ## 许可证
 
