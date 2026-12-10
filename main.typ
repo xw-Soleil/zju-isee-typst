@@ -1,6 +1,6 @@
 // 浙江大学信电学院《本科生毕业论文（设计）文献综述和开题报告》Typst 模版 —— 使用示例
-// macOS 安装 Microsoft Word 时运行 sh build.sh，使用 Word 自带字体。
-// 已安装学院模板字体的系统可直接运行 typst compile main.typ。
+// 命令行编译：运行 sh build.sh，脚本按本机情况自动选择字体预设。
+// 用编辑器插件编译：本机没有 Word 字体时，把 lib.typ 开头的 font-set 改成 macos 或 linux。
 #import "lib.typ": *
 
 #show: isee-proposal.with(
