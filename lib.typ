@@ -187,9 +187,18 @@
   ))
 }
 
+// ───────────────────────── 落款日期 ─────────────────────────
+// 空白日期“年　月　日”，留给手写
+#let blank-date = [年#h(24.4pt)月#h(24.4pt)日]
+// 落款日期的右端与空白日期的右端对齐，填写后向左延伸，不会换行
+#let sign-date(date) = context {
+  let shift = measure(bold(blank-date)).width - measure(bold(date)).width
+  h(shift) + bold(date)
+}
+
 // ───────────────────────── 任务要求页 ─────────────────────────
 // body：指导教师对文献综述、开题报告、外文翻译的具体要求；date：落款日期
-#let info-page(body, date: [年#h(24.4pt)月#h(24.4pt)日]) = context {
+#let info-page(body, date: blank-date) = context {
   let F = resolve-fonts()
   let item(top, it) = block(above: 0pt, below: 0pt, inset: (top: top, bottom: 7.8pt), {
     set par(first-line-indent: 0pt, justify: false)
@@ -208,7 +217,7 @@
     bold[指导教师（签名）]
     box(width: 90pt, height: 0pt, outset: (bottom: 1.45pt), stroke: (bottom: 0.6pt))
   })
-  block(above: 0pt, below: 0pt, inset: (left: 315pt), bold(date))
+  block(above: 0pt, below: 0pt, inset: (left: 315pt), sign-date(date))
 }
 
 // ───────────────────────── 目录 ─────────────────────────
@@ -303,7 +312,7 @@
 
 // ───────────────────────── 考核表（最后一页） ─────────────────────────
 // comment：评语（一般留空，由答辩小组手写）；date：落款日期
-#let eval-page(comment: [], date: [年#h(24.4pt)月#h(24.4pt)日]) = context {
+#let eval-page(comment: [], date: blank-date) = context {
   let F = resolve-fonts()
   set page(header: none, footer: none)
   set par(first-line-indent: 0pt, justify: false)
@@ -337,7 +346,7 @@
     bold[开题报告答辩小组负责人（签名）]
     box(width: 96pt, height: 0pt, outset: (bottom: 1.45pt), stroke: (bottom: 0.6pt))
   }))
-  block(above: 0pt, below: 0pt, inset: (left: 312.85pt), text(..st-12, bold(date)))
+  block(above: 0pt, below: 0pt, inset: (left: 312.85pt), text(..st-12, sign-date(date)))
 }
 
 // ───────────────────────── 主模版 ─────────────────────────
@@ -350,7 +359,7 @@
   major: "信息工程",
   college: "信息与电子工程学院",
   requirements: [], //            任务要求页：指导教师的具体要求
-  date: [年#h(24.4pt)月#h(24.4pt)日], // 任务要求页落款日期
+  date: blank-date, //            任务要求页落款日期
   body-latin-font: auto, //       正文西文字体，auto 为 Times New Roman（Word 参考模板的示例段落本身用的是仿宋，可设为 "FangSong"）
   require-word-fonts: true, //   缺少学院 Word 模板的字体时报错停止；false 则自动换用替代字体（仅供预览，字形与学院模板不同）
   cjk-latin-spacing: none, //     Word 参考模板“段”样式关闭了中西文自动间距；想要自动加空可设为 auto
