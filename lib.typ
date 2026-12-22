@@ -532,7 +532,12 @@
     show table: set par(first-line-indent: 0pt, justify: false)
     set table(stroke: 0.5pt, inset: (x: 5.4pt, y: 2pt))
     set math.equation(numbering: n => [(#chap-numbering(n))])
-    show math.equation.where(block: true): set block(above: 7.8pt, below: 7.8pt)
+    // 段前 7.8pt 放在公式块内部：块外的段前在页首会被 Typst 去掉，公式会碰到页眉横线。
+    // 零高的弱间距用来抵消上一个公式的段后，使相邻两个公式之间仍为 7.8pt。
+    show math.equation.where(block: true): it => {
+      v(0pt, weak: true)
+      block(above: 0pt, below: 7.8pt, inset: (top: 7.8pt), it)
+    }
     show math.equation: set text(font: ("New Computer Modern Math", ..F.fs), top-edge: "cap-height", bottom-edge: "baseline", tracking: 0pt)
 
     // 列表：与正文同字号同行距
