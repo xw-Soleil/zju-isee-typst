@@ -77,7 +77,8 @@
 #let cjk-re = regex("[\u{2E80}-\u{9FFF}\u{F900}-\u{FAFF}\u{FF00}-\u{FFEF}\u{3000}-\u{303F}□×—…“”‘’]+")
 #let fake-bold-width = 0.0292em
 #let fake-bold-advance = 0.06pt // Word 伪粗体每个字多占 1/1200 英寸
-#let bold(body) = {
+// 不能命名为 bold：main.typ 会导入本文件的全部名称，重名会盖住公式里的 bold，使 $bold(x)$ 不加粗。
+#let fake-bold(body) = {
   show cjk-re: it => context {
     set text(
       stroke: (paint: text.fill, thickness: fake-bold-width, join: "round"),
@@ -164,7 +165,7 @@
   let title(y, body) = at(90pt, y, block(width: 409.5pt, align(center, text(
     font: F.hei,
     ..lh(24pt, 31.2pt, 24.2pt),
-    bold[#zw#body#zw],
+    fake-bold[#zw#body#zw],
   ))))
   // 固定前七个字之间的空白，使整行与 Word 稿同宽（约 119.06mm）。
   title(218.7pt, ([本], [科], [生], [毕], [业], [论], [文（设计）]).join(h(12.23pt)))
@@ -173,7 +174,7 @@
   at(249.3pt, 368.3pt, image("assets/logo.png", width: 85.05pt, height: 85.35pt, fit: "stretch"))
   // 信息栏：三号(16pt) 仿宋，标签加粗；各栏下划线等长（246pt，0.5pt）
   let cell-style = (font: F.fs, ..lh(16pt, 31.2pt, 22.1pt))
-  let lab(body) = align(left + bottom, text(..cell-style, bold(body)))
+  let lab(body) = align(left + bottom, text(..cell-style, fake-bold(body)))
   let val(body) = align(center + bottom, text(..cell-style)[#zw#body#zw])
   // 四行使用相同的上下留白，长内容换行时仅撑高所在行。
   at(118.2pt, 507.9pt, grid(
@@ -192,8 +193,8 @@
 #let blank-date = [年#h(24.4pt)月#h(24.4pt)日]
 // 落款日期的右端与空白日期的右端对齐，填写后向左延伸，不会换行
 #let sign-date(date) = context {
-  let shift = measure(bold(blank-date)).width - measure(bold(date)).width
-  h(shift) + bold(date)
+  let shift = measure(fake-bold(blank-date)).width - measure(fake-bold(date)).width
+  h(shift) + fake-bold(date)
 }
 
 // ───────────────────────── 任务要求页 ─────────────────────────
@@ -202,7 +203,7 @@
   let F = resolve-fonts()
   let item(top, it) = block(above: 0pt, below: 0pt, inset: (top: top, bottom: 7.8pt), {
     set par(first-line-indent: 0pt, justify: false)
-    text(font: (latin(F.tnr), ..F.fs), ..st-h4, bold(it))
+    text(font: (latin(F.tnr), ..F.fs), ..st-h4, fake-bold(it))
   })
   item(7.8pt)[一、题目：#context s-title.get()]
   item(0pt)[二、指导教师对文献综述、开题报告、外文翻译的具体要求]
@@ -214,7 +215,7 @@
   set par(first-line-indent: 0pt, justify: false)
   set text(font: F.fs, ..st-12)
   block(above: 0pt, below: 0pt, inset: (left: 218.65pt, bottom: 7.8pt), {
-    bold[指导教师（签名）]
+    fake-bold[指导教师（签名）]
     box(width: 90pt, height: 0pt, outset: (bottom: 1.45pt), stroke: (bottom: 0.6pt))
   })
   block(above: 0pt, below: 0pt, inset: (left: 315pt), sign-date(date))
@@ -235,7 +236,7 @@
   block(above: 0pt, below: 0pt, inset: (y: 7.8pt), width: 409.5pt, align(center, text(
     font: (latin(F.tnr), ..F.fs),
     ..st-h1,
-    bold[#zw#title#zw],
+    fake-bold[#zw#title#zw],
   )))
   set text(font: (latin(latin-font), ..F.fs), ..st-body)
   show outline.entry: it => context {
@@ -319,9 +320,9 @@
   set text(font: (latin(F.tnr), ..F.fs), tracking: 0pt)
   block(above: 0pt, below: 0pt, inset: (y: 7.8pt), width: 100%, align(center, text(
     ..st-18,
-    bold[#zw;毕业论文（设计）文献综述和开题报告考核#zw],
+    fake-bold[#zw;毕业论文（设计）文献综述和开题报告考核#zw],
   )))
-  block(above: 0pt, below: 0pt, text(..st-14, bold[对文献综述、外文翻译和开题报告评语及成绩评定]))
+  block(above: 0pt, below: 0pt, text(..st-14, fake-bold[对文献综述、外文翻译和开题报告评语及成绩评定]))
   // 评语区：17 行（397.8pt）
   block(above: 0pt, below: 0pt, width: 100%, height: 397.8pt, {
     set par(first-line-indent: (amount: 2em, all: true), justify: true)
@@ -329,8 +330,8 @@
     comment
   })
   // 成绩表
-  let c14(b) = text(..st-14, bold(b))
-  let c105(b) = text(font: (latin(F.tnr), ..F.fs), ..st-five, bold(b))
+  let c14(b) = text(..st-14, fake-bold(b))
+  let c105(b) = text(font: (latin(F.tnr), ..F.fs), ..st-five, fake-bold(b))
   block(above: 0pt, below: 0pt, inset: (left: 92.15pt), grid(
     columns: (85.05pt, 77.95pt, 75.7pt, 67.8pt),
     rows: (32.2pt, 31.7pt),
@@ -343,7 +344,7 @@
   v(30.3pt)
   set text(font: F.fs)
   block(above: 0pt, below: 0pt, inset: (left: 113.4pt, bottom: 7.8pt), text(..st-body, {
-    bold[开题报告答辩小组负责人（签名）]
+    fake-bold[开题报告答辩小组负责人（签名）]
     box(width: 96pt, height: 0pt, outset: (bottom: 1.45pt), stroke: (bottom: 0.6pt))
   }))
   block(above: 0pt, below: 0pt, inset: (left: 312.85pt), text(..st-12, sign-date(date)))
@@ -398,7 +399,7 @@
       cjk-latin-spacing: cjk-latin-spacing,
     )
     set par(leading: 0pt, spacing: 0pt, justify: true, first-line-indent: (amount: 2em, all: true))
-    show strong: it => bold(it.body)
+    show strong: it => fake-bold(it.body)
     s-title.update(title)
 
     // Word 式断行（由 Word 逐字符坐标反推，实测与 Word 断行吻合约 93%）：
@@ -487,7 +488,7 @@
       block(above: above, below: 0pt, width: 100%, sticky: true, inset: (top: inset-top, bottom: after), {
         set par(first-line-indent: 0pt, justify: false)
         set text(font: (latin(F.tnr), ..F.fs), ..st, cjk-latin-spacing: auto, tracking: 0pt)
-        align(al, bold({
+        align(al, fake-bold({
           zw
           if it.numbering != none {
             counter(heading).display(it.numbering)
@@ -522,7 +523,7 @@
     show figure.caption: it => {
       set par(first-line-indent: 0pt, justify: false)
       set text(font: (latin(F.tnr), ..F.song), ..st-five15, tracking: 0pt)
-      bold[#zw#it#zw]
+      fake-bold[#zw#it#zw]
     }
     show figure.where(kind: table): set figure.caption(position: top)
     show figure: set block(above: 0pt, below: 0pt)
